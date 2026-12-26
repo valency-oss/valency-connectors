@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "Valency",
     "shortDescription": "Search and analyze research papers and preprints through the Valency Bond MCP server.",
-    "longDescription": "Use the Valency Bond MCP server to search and analyze tens of millions of papers and preprints, explore authors and collaboration networks, map research landscapes and trends, find similar work, and build reading lists.",
+    "longDescription": "Use the Valency Bond MCP server to search and analyze tens of millions of papers and preprints, explore authors and collaboration networks, map research landscapes and trends, find similar work, build reading lists, and learn an academic writing style from available papers.",
     "developerName": "Valency Systems Inc",
     "category": "Education & Research",
     "capabilities": [

@@ -21,9 +21,10 @@ const expectedSkills = [
   "valency-reading-list",
   "valency-similar",
   "valency-trends",
+  "valency-voice",
 ];
 
-// The union of every MCP tool the seven vendored skills reference — the
+// The union of every MCP tool the eight vendored skills reference — the
 // complete surface the registered endpoint must expose. It goes well beyond
 // the 8-tool /mcp/authoring allowlist, which is why the extension points at the
 // full https://mcp.valency.io/ surface.
@@ -39,6 +40,7 @@ const pinnedTools = [
   "get_paper_by_id",
   "get_publication_trends",
   "identify_prolific_authors",
+  "search_by_author",
   "search_by_category",
   "search_by_title",
   "semantic_search_papers",
@@ -105,7 +107,7 @@ test("the MCP definition points at the bare hosted endpoint", () => {
   );
 });
 
-test("chatSkills contributes exactly the seven prefixed skill files", () => {
+test("chatSkills contributes exactly the eight prefixed skill files", () => {
   assert.deepEqual(
     manifest.contributes.chatSkills,
     expectedSkills.map((skill) => ({ path: `./skills/${skill}/SKILL.md` })),
@@ -144,12 +146,20 @@ test("every vendored skill's frontmatter name equals its directory", () => {
   }
 });
 
-test("vendored skill directories contain only SKILL.md", () => {
+test("vendored skills contain only guidance and the voice analyzer", () => {
   for (const skill of expectedSkills) {
+    const folder = `${extensionRoot}/skills/${skill}`;
+    const files = ["SKILL.md"];
+    if (skill === "valency-voice") {
+      files.push("scripts", "scripts/measure.py");
+      assert.equal(
+        readFileSync(`${folder}/scripts/measure.py`, "utf8"),
+        readFileSync("skills/voice/scripts/measure.py", "utf8"),
+      );
+    }
     assert.deepEqual(
-      readdirSync(`${extensionRoot}/skills/${skill}`),
-      ["SKILL.md"],
-      `${skill} must ship a single SKILL.md and nothing else`,
+      readdirSync(folder, { recursive: true }).sort(),
+      files,
     );
   }
 });

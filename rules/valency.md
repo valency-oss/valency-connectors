@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Use for academic literature searches, researcher profiles, and writing guides based on papers.
+---
+
 # Valency
 
 Valency searches and analyzes research from arXiv, bioRxiv, medRxiv, and
@@ -8,14 +13,15 @@ academic literature.
 ## MCP server
 
 The plugin registers the `valency` MCP server itself. If its tools are not
-available, say that Valency Bond is unavailable and ask the user to open the
+available when discovery is needed, say that Valency Bond is unavailable and ask the user to open the
 interactive `/mcp` manager, select `valency`, and complete authentication. Do
 not tell the user to install a separate connector plugin.
 
 ## Rules
 
 - Never fabricate paper titles, authors, abstracts, citations, identifiers, or
-  metadata. Base research claims on Valency Bond tool results.
+  metadata. Base discovery claims on Valency Bond tool results. The voice
+  skill can also analyze supplied manuscripts or apply a saved guide offline.
 - If a tool returns no results or lacks a field, say so plainly and suggest a
   different query when useful.
 - Follow an activated skill's tool chain and evidence limits. Do not replace a
@@ -38,5 +44,5 @@ not tell the user to install a separate connector plugin.
 
 ## Skills
 
-Natural-language requests activate the seven research skills automatically.
+Natural-language requests activate the eight research skills automatically.
 Users can also invoke the skill-derived slash commands shown by Antigravity.

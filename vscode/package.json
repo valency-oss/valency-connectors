@@ -71,6 +71,9 @@
       },
       {
         "path": "./skills/valency-trends/SKILL.md"
+      },
+      {
+        "path": "./skills/valency-voice/SKILL.md"
       }
     ],
     "walkthroughs": [
@@ -93,7 +96,7 @@
           {
             "id": "valency.installed",
             "title": "See what was installed",
-            "description": "This extension registered the hosted Valency MCP server and added seven research skills to your agent. Nothing runs or is stored on your machine.",
+            "description": "This extension registered the hosted Valency MCP server and added eight research skills to your agent.",
             "media": {
               "markdown": "walkthrough/installed.md"
             }

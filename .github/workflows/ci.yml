@@ -38,7 +38,8 @@ jobs:
 
       - name: Check the packaged skills
         working-directory: vscode
-        run: >
-          diff
-          <(unzip -Z1 valency-*.vsix | grep '^extension/skills/' | sed 's|^extension/|./|' | sort)
-          <(node -p "require('./package.json').contributes.chatSkills.map((s) => s.path).sort().join('\\n')")
+        run: |
+          # The contract tests check the generated tree against chatSkills and
+          # the allowed helpers. Verify that every byte survives packaging.
+          unzip -q valency-*.vsix 'extension/skills/*' -d "$RUNNER_TEMP/packaged"
+          diff -r skills "$RUNNER_TEMP/packaged/extension/skills"

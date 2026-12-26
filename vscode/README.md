@@ -2,12 +2,12 @@
 
 Search, discover, and analyze tens of millions of research papers and preprints — without leaving your editor.
 
-This extension connects VS Code's agent to the hosted [Valency](https://valency.io) MCP server and bundles seven research skills that know how to use it. There is nothing to configure: no API keys, no JSON editing, no local server.
+This extension connects VS Code's agent to the hosted [Valency](https://valency.io) MCP server and bundles eight research skills that know how to use it. There is nothing to configure: no API keys, no JSON editing, no local server.
 
 ## What you get
 
 - **The Valency MCP server**, registered automatically at `https://mcp.valency.io/`. VS Code handles the browser sign-in; the extension ships no credentials and reads nothing from your workspace.
-- **Seven agent skills**, selected automatically by what you ask:
+- **Eight agent skills**, selected automatically by what you ask:
 
 | Skill | Ask things like |
 | --- | --- |
@@ -18,6 +18,7 @@ This extension connects VS Code's agent to the hosted [Valency](https://valency.
 | `valency-network` | "Who does Yann LeCun collaborate with?" |
 | `valency-reading-list` | "Build a reading list around Sara Walker's work" |
 | `valency-fresh-collaborators` | "Who should this researcher be talking to that they aren't already?" |
+| `valency-voice` | "Learn my writing style from my first- and second-author papers and test it on papers you set aside." |
 
 ## Getting started
 
@@ -29,6 +30,7 @@ This extension connects VS Code's agent to the hosted [Valency](https://valency.
 
 - Visual Studio Code **1.109** or later.
 - A Valency account, created automatically on first sign-in.
+- Python 3.9 or later for optional local writing measurements. The analyzer uses only the standard library.
 
 ## Support
 

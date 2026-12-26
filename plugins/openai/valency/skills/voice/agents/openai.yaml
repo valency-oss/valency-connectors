@@ -1,0 +1,16 @@
+interface:
+  display_name: "Academic Writing Voice"
+  short_description: "Learn and apply a writing guide from academic papers"
+  icon_small: "./assets/favicon_solid_cyan_valency.svg"
+  icon_large: "./assets/favicon_solid_cyan_valency.svg"
+  brand_color: "#00E6FF"
+  default_prompt: "Use $voice to build and test a writing guide from my first- and second-author papers."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "valency"
+      description: "Use the complete Valency Bond MCP surface"
+      transport: "streamable_http"
+      url: "https://mcp.valency.io/"
