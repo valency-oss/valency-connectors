@@ -2,7 +2,7 @@
 name: "valency"
 displayName: "Valency"
 description: "Search, profile, and analyze research papers through the Valency Bond MCP server."
-keywords: ["research papers", "researcher profile", "research landscape", "similar papers", "publication trends", "research network", "research reading list", "fresh collaborators"]
+keywords: ["research papers", "researcher profile", "research landscape", "similar papers", "publication trends", "research network", "research reading list", "fresh collaborators", "academic writing voice"]
 author: "Valency Systems Inc"
 ---
 
@@ -37,6 +37,7 @@ research instructions:
 - `network` — map a researcher's direct and second-degree collaborators → `steering/network.md`
 - `reading-list` — curate adjacent literature around a researcher's work → `steering/reading-list.md`
 - `fresh-collaborators` — find relevant researchers outside an established coauthor network → `steering/fresh-collaborators.md`
+- `voice` — learn, test, or apply a writing guide from academic papers → `steering/voice.md`
 
 ## License and support
 

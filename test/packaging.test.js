@@ -46,7 +46,9 @@ const kiroWorkflows = [
   "network",
   "reading-list",
   "fresh-collaborators",
+  "voice",
 ];
+const expectedSkills = [...kiroWorkflows].sort();
 
 test("Agent Skills CLI groups every canonical skill under one select-all row", () => {
   assert.deepEqual(readJson(".claude-plugin/plugin.json"), {
@@ -60,15 +62,7 @@ test("Agent Skills CLI groups every canonical skill under one select-all row", (
     homepage: "https://valency.io",
     repository: "https://github.com/valency-oss/valency-connectors",
     license: "MIT",
-    skills: [
-      "./skills/fresh-collaborators",
-      "./skills/landscape",
-      "./skills/network",
-      "./skills/profile",
-      "./skills/reading-list",
-      "./skills/similar",
-      "./skills/trends",
-    ],
+    skills: expectedSkills.map((name) => `./skills/${name}`),
   });
 });
 
@@ -90,18 +84,11 @@ test("repository root is an installable Antigravity plugin", () => {
 });
 
 test("Antigravity reuses the root skills and adds host-specific guidance", () => {
-  assert.deepEqual(skillDirectories("skills"), [
-    "fresh-collaborators",
-    "landscape",
-    "network",
-    "profile",
-    "reading-list",
-    "similar",
-    "trends",
-  ]);
+  assert.deepEqual(skillDirectories("skills"), expectedSkills);
   assert.equal(existsSync("rules/valency.md"), true);
 
   const rule = readFileSync("rules/valency.md", "utf8");
+  assert.match(rule, /^---\ntrigger: model_decision\ndescription: .+\n---/);
   assert.match(rule, /Valency Bond/);
   assert.match(rule, /interactive `\/mcp` manager/);
   assert.match(rule, /skill-derived slash commands/);
@@ -233,7 +220,7 @@ test("repository root is a native Valency Power with host-managed OAuth", () => 
   );
 });
 
-test("Kiro routes all seven workflows to byte-identical canonical guidance", () => {
+test("Kiro routes all eight workflows to byte-identical canonical guidance", () => {
   const power = readFileSync(`${kiroPowerRoot}/POWER.md`, "utf8");
   const mappings = [...power.matchAll(
     /^- `([^`]+)` — .+ → `steering\/([^`]+)\.md`$/gm,
@@ -399,30 +386,14 @@ test("Cursor package exposes only the complete Valency Bond MCP surface", () => 
 });
 
 test("all providers ship byte-identical unprefixed skills", () => {
-  assert.deepEqual(skillDirectories("plugins/grok/valency/skills"), [
-    "fresh-collaborators",
-    "landscape",
-    "network",
-    "profile",
-    "reading-list",
-    "similar",
-    "trends",
-  ]);
+  assert.deepEqual(skillDirectories("plugins/grok/valency/skills"), expectedSkills);
   assert.equal(
     readFileSync("plugins/grok/valency/LICENSE", "utf8"),
     readFileSync("LICENSE", "utf8"),
     "Grok package license must match the repository MIT license",
   );
 
-  for (const skill of [
-    "fresh-collaborators",
-    "landscape",
-    "network",
-    "profile",
-    "reading-list",
-    "similar",
-    "trends",
-  ]) {
+  for (const skill of expectedSkills) {
     const canonical = readFileSync(`skills/${skill}/SKILL.md`, "utf8");
     assert.equal(
       readFileSync(
@@ -468,15 +439,7 @@ test("all providers ship byte-identical unprefixed skills", () => {
 });
 
 test("shared skills contain only provider-neutral invocation guidance", () => {
-  for (const skill of [
-    "fresh-collaborators",
-    "landscape",
-    "network",
-    "profile",
-    "reading-list",
-    "similar",
-    "trends",
-  ]) {
+  for (const skill of expectedSkills) {
     const contents = readFileSync(`skills/${skill}/SKILL.md`, "utf8");
     assert.match(contents, new RegExp(`^name: ${skill}$`, "m"));
     assert.match(
@@ -549,42 +512,10 @@ test("the OpenAI package has no registered-app dependency", () => {
 });
 
 test("each provider package contains its complete runtime payload", () => {
-  assert.deepEqual(skillDirectories("plugins/claude/valency/skills"), [
-    "fresh-collaborators",
-    "landscape",
-    "network",
-    "profile",
-    "reading-list",
-    "similar",
-    "trends",
-  ]);
-  assert.deepEqual(skillDirectories("plugins/openai/valency/skills"), [
-    "fresh-collaborators",
-    "landscape",
-    "network",
-    "profile",
-    "reading-list",
-    "similar",
-    "trends",
-  ]);
-  assert.deepEqual(skillDirectories("plugins/copilot/valency/skills"), [
-    "fresh-collaborators",
-    "landscape",
-    "network",
-    "profile",
-    "reading-list",
-    "similar",
-    "trends",
-  ]);
-  assert.deepEqual(skillDirectories("plugins/cursor/valency/skills"), [
-    "fresh-collaborators",
-    "landscape",
-    "network",
-    "profile",
-    "reading-list",
-    "similar",
-    "trends",
-  ]);
+  assert.deepEqual(skillDirectories("plugins/claude/valency/skills"), expectedSkills);
+  assert.deepEqual(skillDirectories("plugins/openai/valency/skills"), expectedSkills);
+  assert.deepEqual(skillDirectories("plugins/copilot/valency/skills"), expectedSkills);
+  assert.deepEqual(skillDirectories("plugins/cursor/valency/skills"), expectedSkills);
 
   for (const path of [
     "plugins/claude/valency/LICENSE",
@@ -603,16 +534,8 @@ test("each provider package contains its complete runtime payload", () => {
   assert.equal(existsSync("plugins/claude/valency/CLAUDE.md"), false);
 });
 
-test("renamed OpenAI skills preserve their provider-specific metadata", () => {
-  for (const skill of [
-    "fresh-collaborators",
-    "landscape",
-    "network",
-    "profile",
-    "reading-list",
-    "similar",
-    "trends",
-  ]) {
+test("OpenAI skills include their provider-specific metadata", () => {
+  for (const skill of expectedSkills) {
     assert.equal(
       existsSync(`plugins/openai/valency/skills/${skill}/agents/openai.yaml`),
       true,
@@ -681,7 +604,7 @@ test("repository metadata and installation docs point at the monorepo", () => {
     readme,
     /npx skills@latest add valency-oss\/valency-connectors(?=\s|`|$)/,
   );
-  assert.match(readme, /Toggle \*\*Valency Skills\*\* to select or clear all seven/);
+  assert.match(readme, /Toggle \*\*Valency Skills\*\* to select or clear all eight/);
   assert.match(readme, /does not configure or authenticate the MCP server/);
   assert.match(readme, /\/mcp auth valency/);
   assert.match(readme, /ChatGPT web/);
@@ -720,7 +643,7 @@ test("Kiro documentation uses the supported root GitHub lifecycle", () => {
   assert.match(development, /Kiro Power/);
   assert.match(development, /`POWER\.md` frontmatter/);
   assert.match(development, /endpoint in `mcp\.json`/);
-  assert.match(development, /seven\s+workflows to `steering\/\*\.md`/);
+  assert.match(development, /eight\s+workflows to `steering\/\*\.md`/);
   assert.match(development, /byte-for-byte skill\s+synchronization/);
   assert.match(
     development,

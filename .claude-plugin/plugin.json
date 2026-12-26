@@ -15,6 +15,7 @@
     "./skills/profile",
     "./skills/reading-list",
     "./skills/similar",
-    "./skills/trends"
+    "./skills/trends",
+    "./skills/voice"
   ]
 }

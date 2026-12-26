@@ -15,3 +15,6 @@ vscode/*.vsix
 
 # VS Code skill copies, generated from skills/ by scripts/sync-skills.mjs
 vscode/skills/
+
+# Personal writing guides and corpus measurements
+voices/

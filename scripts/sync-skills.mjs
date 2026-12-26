@@ -1,5 +1,5 @@
 // Copies the canonical skills in skills/ to every provider that needs its own
-// copy. Edit skills/<name>/SKILL.md only, then run `npm run sync:skills`.
+// copy. Edit skills/<name>/ only, then run `npm run sync:skills`.
 //
 //   node scripts/sync-skills.mjs           write the committed provider copies
 //   node scripts/sync-skills.mjs --check   fail if a committed copy has drifted
@@ -35,6 +35,17 @@ export const skillNames = () =>
 export const canonicalSkill = (name) =>
   readFileSync(join(root, "skills", name, "SKILL.md"), "utf8");
 
+// Only explicitly shipped resources may accompany a skill. Never copy a
+// user's working corpus, profiles, or Python caches into a provider package.
+const resources = (name) => name === "voice" ? ["scripts/measure.py"] : [];
+
+const skillFiles = (name, contents) => [
+  ["SKILL.md", contents],
+  ...resources(name).map((file) => [
+    file, readFileSync(join(root, "skills", name, file), "utf8"),
+  ]),
+];
+
 export const vscodeSkill = (name, contents) => {
   const frontmatter = contents.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/);
   if (!frontmatter || !/^name: .+$/m.test(frontmatter[0])) {
@@ -48,18 +59,17 @@ export const vscodeSkill = (name, contents) => {
 export const committedCopies = () =>
   skillNames().flatMap((name) => {
     const contents = canonicalSkill(name);
+    const files = skillFiles(name, contents);
     return [
-      ...providers.map((provider) => [
-        `plugins/${provider}/valency/skills/${name}/SKILL.md`,
-        contents,
-      ]),
+      ...providers.flatMap((provider) =>
+        files.map(([file, data]) => [`plugins/${provider}/valency/skills/${name}/${file}`, data]),
+      ),
       [`steering/${name}.md`, contents],
     ];
   });
 
 // Folders or files in a copy location that no canonical skill produces.
-// OpenAI's skill folders also hold its own agents/ and assets/; every other
-// provider's hold SKILL.md alone.
+// OpenAI's skill folders also hold their own agents/ and assets/.
 const strayCopies = () => {
   const names = new Set(skillNames());
   const stray = providers.flatMap((provider) => {
@@ -68,10 +78,19 @@ const strayCopies = () => {
     return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
       if (entry.name.startsWith(".")) return [];
       if (!names.has(entry.name) || !entry.isDirectory()) return [`${dir}/${entry.name}`];
-      if (provider === "openai") return [];
-      return readdirSync(join(root, dir, entry.name))
-        .filter((file) => file !== "SKILL.md" && !file.startsWith("."))
-        .map((file) => `${dir}/${entry.name}/${file}`);
+      const skillDir = `${dir}/${entry.name}`;
+      const allowed = new Set(["SKILL.md", ...resources(entry.name)]);
+      if (provider === "openai") {
+        allowed.add("agents");
+        allowed.add("assets");
+      }
+      return readdirSync(join(root, skillDir))
+        .filter((file) => !file.startsWith("."))
+        .flatMap((file) => file === "scripts"
+          ? readdirSync(join(root, skillDir, file)).map((name) => `scripts/${name}`)
+          : [file])
+        .filter((file) => !allowed.has(file))
+        .map((file) => `${skillDir}/${file}`);
     });
   });
   if (existsSync(join(root, "steering"))) {
@@ -97,7 +116,9 @@ export const writeVscodeCopies = () => {
   const dir = join(root, "vscode", "skills");
   rmSync(dir, { recursive: true, force: true });
   for (const name of skillNames()) {
-    write(`vscode/skills/valency-${name}/SKILL.md`, vscodeSkill(name, canonicalSkill(name)));
+    for (const [file, data] of skillFiles(name, vscodeSkill(name, canonicalSkill(name)))) {
+      write(`vscode/skills/valency-${name}/${file}`, data);
+    }
   }
 };
 
@@ -125,6 +146,11 @@ const main = (args) => {
 
   let status = 0;
   for (const path of strayCopies()) {
+    if (path.includes("/scripts/")) {
+      console.error(`Unexpected file in a skill's scripts directory: ${path}`);
+      status = 1;
+      continue;
+    }
     // OpenAI's hand-maintained metadata would be lost; leave it for a person to move.
     const handMade =
       path.startsWith("plugins/openai/") &&
